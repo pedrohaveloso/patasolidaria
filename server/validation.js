@@ -39,3 +39,10 @@ export function validateDonation(data = {}) {
   if (new Set(ids).size !== ids.length) return "O mesmo insumo aparece em mais de uma linha";
   return null;
 }
+
+export function validateLogin(data = {}) {
+  const { email, password } = data;
+  if (typeof email !== "string" || email.trim() === "") return "Informe e-mail e senha";
+  if (typeof password !== "string" || password === "") return "Informe e-mail e senha";
+  return null;
+}

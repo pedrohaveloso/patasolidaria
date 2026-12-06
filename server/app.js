@@ -1,4 +1,5 @@
 import express from "express";
+import { auth, authenticate } from "./auth.js";
 import { db } from "./db.js";
 import { donations } from "./routes/donations.js";
 import { donors } from "./routes/donors.js";
@@ -17,6 +18,9 @@ app.get("/api/health", async (req, res) => {
   res.json({ status: "ok", database, app: "PataSolidária", time: new Date().toISOString() });
 });
 
+app.use("/api/auth", auth);
+
+app.use("/api", authenticate);
 app.use("/api/donors", donors);
 app.use("/api/supplies", supplies);
 app.use("/api/donations", donations);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { validateDonation, validateDonor } from "../server/validation.js";
+import { validateDonation, validateDonor, validateLogin } from "../server/validation.js";
 
 describe("validateDonor", () => {
   it("accepts a donor with only a name", () => {
@@ -82,5 +82,21 @@ describe("validateDonation", () => {
 
   it("rejects a missing body", () => {
     expect(validateDonation()).toBe("Escolha o doador");
+  });
+});
+
+describe("validateLogin", () => {
+  it("accepts e-mail and password", () => {
+    expect(validateLogin({ email: "a@exemplo.com", password: "x" })).toBeNull();
+  });
+
+  it.each([
+    [undefined],
+    [{}],
+    [{ email: " ", password: "x" }],
+    [{ email: "a@exemplo.com" }],
+    [{ email: "a@exemplo.com", password: 1 }],
+  ])("rejects %j", (data) => {
+    expect(validateLogin(data)).toBe("Informe e-mail e senha");
   });
 });

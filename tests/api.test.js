@@ -5,13 +5,17 @@ import { db } from "../server/db.js";
 
 let server;
 let baseUrl;
+let token;
 const createdDonors = [];
 const runId = Date.now();
 
-async function call(method, path, body) {
+async function call(method, path, body, authorization = token && `Bearer ${token}`) {
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (authorization) headers.Authorization = authorization;
   const response = await fetch(`${baseUrl}${path}`, {
     method,
-    headers: body === undefined ? {} : { "Content-Type": "application/json" },
+    headers,
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
   const data = response.status === 204 ? null : await response.json();
@@ -32,6 +36,11 @@ beforeAll(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const login = await call("POST", "/api/auth/login", {
+    email: "voluntario@exemplo.com",
+    password: "patasolidaria123",
+  });
+  token = login.data.token;
 });
 
 afterAll(async () => {
@@ -48,6 +57,67 @@ describe("health", () => {
     const { status, data } = await call("GET", "/api/health");
     expect(status).toBe(200);
     expect(data).toMatchObject({ status: "ok", database: "ok" });
+  });
+});
+
+describe("authentication", () => {
+  it("logs in the demo user and returns a token without the password hash", async () => {
+    const { status, data } = await call("POST", "/api/auth/login", {
+      email: "voluntario@exemplo.com",
+      password: "patasolidaria123",
+    });
+    expect(status).toBe(200);
+    expect(data.token.split(".")).toHaveLength(3);
+    expect(data.user).toEqual({ name: "Voluntária Demo", email: "voluntario@exemplo.com" });
+  });
+
+  it.each([
+    [{ email: "voluntario@exemplo.com", password: "errada" }],
+    [{ email: "ninguem@exemplo.com", password: "patasolidaria123" }],
+  ])("answers the same 401 for %j", async (credentials) => {
+    const { status, data } = await call("POST", "/api/auth/login", credentials, null);
+    expect(status).toBe(401);
+    expect(data.erro).toBe("E-mail ou senha inválidos");
+  });
+
+  it("rejects a login without password with 400", async () => {
+    const { status, data } = await call(
+      "POST",
+      "/api/auth/login",
+      { email: "voluntario@exemplo.com" },
+      null,
+    );
+    expect(status).toBe(400);
+    expect(data.erro).toBe("Informe e-mail e senha");
+  });
+
+  it("refuses protected routes without a token", async () => {
+    const { status, data } = await call("POST", "/api/donors", { name: "Sem token" }, null);
+    expect(status).toBe(401);
+    expect(data.erro).toBe("Token ausente");
+    expect((await call("GET", "/api/donations", undefined, null)).status).toBe(401);
+  });
+
+  it("refuses a tampered token", async () => {
+    const { status, data } = await call("GET", "/api/donors", undefined, `Bearer ${token}x`);
+    expect(status).toBe(401);
+    expect(data.erro).toBe("Token inválido ou expirado");
+  });
+
+  it("refuses a token signed with another secret", async () => {
+    const { default: jwt } = await import("jsonwebtoken");
+    const forged = jwt.sign({ id: 1, name: "Intruso" }, "outro-segredo");
+    expect((await call("GET", "/api/donors", undefined, `Bearer ${forged}`)).status).toBe(401);
+  });
+
+  it("refuses an expired token", async () => {
+    const { default: jwt } = await import("jsonwebtoken");
+    const expired = jwt.sign({ id: 1, name: "Demo" }, process.env.JWT_SECRET, { expiresIn: -10 });
+    expect((await call("GET", "/api/donors", undefined, `Bearer ${expired}`)).status).toBe(401);
+  });
+
+  it("keeps the health check public", async () => {
+    expect((await call("GET", "/api/health", undefined, null)).status).toBe(200);
   });
 });
 
