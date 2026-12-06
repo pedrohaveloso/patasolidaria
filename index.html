@@ -4,10 +4,33 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#163f3b" />
     <title>PataSolidária</title>
   </head>
   <body>
-    <div id="app"></div>
+    <a class="skip-link" href="#app">Pular para o conteúdo</a>
+
+    <header class="topbar" hidden>
+      <a class="brand" href="#/doadores">
+        <img src="/favicon.svg" alt="" width="28" height="28" />
+        PataSolidária
+      </a>
+      <p class="session">
+        <span id="user-name"></span>
+        <button type="button" id="logout" class="link-button">Sair</button>
+      </p>
+    </header>
+
+    <nav class="tabs" aria-label="Principal" hidden>
+      <a href="#/doadores">Doadores</a>
+      <a href="#/doacoes/nova">Registrar doação</a>
+      <a href="#/doacoes">Doações</a>
+    </nav>
+
+    <main id="app" tabindex="-1"></main>
+
+    <footer class="footer">API: <span id="api-status">verificando...</span></footer>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
