@@ -6,6 +6,14 @@ DROP DATABASE IF EXISTS patasolidaria;
 CREATE DATABASE patasolidaria CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE patasolidaria;
 
+CREATE TABLE app_user (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(100) NOT NULL,
+  email         VARCHAR(100) NOT NULL UNIQUE,
+  password_hash CHAR(60) NOT NULL,
+  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE donor (
   id         INT AUTO_INCREMENT PRIMARY KEY,
   name       VARCHAR(150) NOT NULL,

@@ -4,6 +4,12 @@
 SET NAMES utf8mb4;
 USE patasolidaria;
 
+-- Usuário de demonstração
+-- e-mail: voluntario@exemplo.com  senha: patasolidaria123
+-- O banco guarda só o hash bcrypt da senha.
+INSERT INTO app_user (name, email, password_hash) VALUES
+  ('Voluntária Demo', 'voluntario@exemplo.com', '$2b$10$JRncv91XZe3tFtbmbgKUSeFGT.JvDivqFbZqMbniJA0AJFZhTBtBK');
+
 INSERT INTO category (name) VALUES
   ('Ração'),
   ('Medicamentos'),
