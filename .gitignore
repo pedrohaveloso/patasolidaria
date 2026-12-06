@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Backup do banco (tem dados pessoais)
+backup*.sql
