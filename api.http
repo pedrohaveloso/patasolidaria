@@ -1,0 +1,121 @@
+### PataSolidária · testes manuais da API
+### Com a API rodando (vp run api), clique em "Send Request" acima de cada bloco
+### (extensão REST Client do VS Code).
+
+@api = http://localhost:3000/api
+
+### Saúde da API e do banco (pública)
+GET {{api}}/health
+
+### Sem token: deve responder 401 "Token ausente"
+POST {{api}}/donors
+Content-Type: application/json
+
+{ "name": "Teste sem token" }
+
+### Login com senha errada: 401
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "voluntario@exemplo.com", "password": "errada" }
+
+### Login sem senha: 400
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "voluntario@exemplo.com" }
+
+### Login correto: guarda o token na variável "login"
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "voluntario@exemplo.com", "password": "patasolidaria123" }
+
+###
+@token = {{login.response.body.token}}
+
+### Listar doadores
+GET {{api}}/donors
+Authorization: Bearer {{token}}
+
+### Buscar um doador
+GET {{api}}/donors/1
+Authorization: Bearer {{token}}
+
+### Doador que não existe: 404
+GET {{api}}/donors/999
+Authorization: Bearer {{token}}
+
+### Cadastrar doador: 201
+POST {{api}}/donors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Clínica Veterinária Bom Pelo", "email": "contato@bompelo.exemplo.com", "phone": "(14) 3422-7788" }
+
+### Cadastrar sem nome: 400
+POST {{api}}/donors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "sem.nome@exemplo.com" }
+
+### E-mail repetido: 409
+POST {{api}}/donors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Outra pessoa", "email": "beatriz.nogueira@exemplo.com" }
+
+### Editar doador: 200
+PUT {{api}}/donors/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Rafael Toledo", "phone": "(14) 99654-1180" }
+
+### Excluir doador com doações: 409
+DELETE {{api}}/donors/1
+Authorization: Bearer {{token}}
+
+### Catálogo de insumos
+GET {{api}}/supplies
+Authorization: Bearer {{token}}
+
+### Listar doações com doador e insumos
+GET {{api}}/donations
+Authorization: Bearer {{token}}
+
+### Registrar doação com dois insumos: 201
+POST {{api}}/donations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "donor_id": 2,
+  "donated_on": "2026-12-05",
+  "notes": "Arrecadação na feira de adoção",
+  "items": [
+    { "supply_id": 1, "quantity": 4 },
+    { "supply_id": 6, "quantity": 10 }
+  ]
+}
+
+### Insumo repetido: 400
+POST {{api}}/donations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "donor_id": 2,
+  "donated_on": "2026-12-05",
+  "items": [
+    { "supply_id": 1, "quantity": 4 },
+    { "supply_id": 1, "quantity": 2 }
+  ]
+}
+
+### Token adulterado: 401 "Token inválido ou expirado"
+GET {{api}}/donors
+Authorization: Bearer {{token}}x

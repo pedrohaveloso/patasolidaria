@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: PataSolidária API
+  version: 1.0.0
+  description: API de gestão de doações do abrigo de animais. Erros sempre no formato { "erro" }.
+servers:
+  - url: http://localhost:3000/api
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Saúde da API e do banco
+      security: []
+      responses:
+        "200": { description: API no ar, com o estado do banco }
+
+  /auth/login:
+    post:
+      summary: Confere e-mail e senha e devolve um token JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Login" }
+      responses:
+        "200": { description: Login aceito, com token e nome do usuário }
+        "400": { description: E-mail ou senha não informados }
+        "401": { description: E-mail ou senha inválidos }
+
+  /donors:
+    get:
+      summary: Lista os doadores
+      responses:
+        "200": { description: Lista de doadores }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Cadastra um doador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DonorInput" }
+      responses:
+        "201": { description: Doador cadastrado }
+        "400": { description: Dados inválidos }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { description: E-mail já cadastrado }
+
+  /donors/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      summary: Busca um doador
+      responses:
+        "200": { description: Doador encontrado }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: Doador não encontrado }
+    put:
+      summary: Edita um doador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DonorInput" }
+      responses:
+        "200": { description: Doador atualizado }
+        "400": { description: Dados inválidos }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: Doador não encontrado }
+        "409": { description: E-mail já cadastrado }
+    delete:
+      summary: Exclui um doador sem doações
+      responses:
+        "204": { description: Doador excluído }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { description: Doador não encontrado }
+        "409": { description: Doador com doações registradas }
+
+  /supplies:
+    get:
+      summary: Catálogo de insumos, com a categoria de cada um
+      responses:
+        "200": { description: Lista de insumos }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /donations:
+    get:
+      summary: Lista as doações, com o doador e os insumos de cada uma
+      responses:
+        "200": { description: Lista de doações, da mais recente para a mais antiga }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      summary: Registra uma doação com um ou mais insumos, em uma única transação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DonationInput" }
+      responses:
+        "201": { description: Doação registrada }
+        "400": { description: "Dados inválidos, insumo repetido, doador ou insumo inexistente" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Token ausente, inválido ou expirado
+  schemas:
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    DonorInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 150 }
+        email: { type: [string, "null"], format: email, maxLength: 100 }
+        phone: { type: [string, "null"], maxLength: 20 }
+    DonationInput:
+      type: object
+      required: [donor_id, donated_on, items]
+      properties:
+        donor_id: { type: integer }
+        donated_on: { type: string, format: date }
+        notes: { type: [string, "null"], maxLength: 255 }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [supply_id, quantity]
+            properties:
+              supply_id: { type: integer }
+              quantity: { type: integer, minimum: 1 }
