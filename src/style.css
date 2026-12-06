@@ -245,7 +245,7 @@ textarea {
 input:user-invalid,
 select:user-invalid {
   border-color: var(--danger);
-  box-shadow: inset 4px 0 0 var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
 }
 
 fieldset {
@@ -482,7 +482,6 @@ dialog p {
   background: var(--surface);
   border: 1px solid var(--line);
   border-top: 4px solid var(--green);
-  border-radius: var(--radius);
   padding: 1rem;
 }
 
