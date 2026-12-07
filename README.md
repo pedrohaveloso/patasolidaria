@@ -1,5 +1,7 @@
 # PataSolidária
 
+No ar em: https://patasolidaria.vercel.app. Entre com `voluntario@exemplo.com` e a senha `patasolidaria123`.
+
 Sistema de gestão de doações para o Abrigo Patas de Marília, uma ONG fictícia de Marília (SP) que acolhe cães e gatos. Projeto Integrador Extensionista II do curso de Análise e Desenvolvimento de Sistemas.
 
 Os voluntários entram com e-mail e senha, cadastram doadores e registram cada doação com os insumos que chegaram (ração, medicamentos, itens de higiene e acessórios). A listagem mostra quem doou, quando e o quê.
